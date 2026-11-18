@@ -221,4 +221,8 @@ __marimo__/
 
 data/
 artifacts/*.joblib
+<<<<<<< HEAD
 screenshots/*.tmp
+=======
+.venv/
+>>>>>>> 7e73f92573de231822323e69d26b37a12f91157e
