@@ -1,0 +1,7 @@
+Held-out attack,n,RF alerts,IForest alerts,Hybrid alerts
+Bot,431,0.0,0.0255,0.0255
+BruteForce,2745,0.0015,0.0,0.0015
+DDoS,30000,0.6318,0.155,0.6318
+DoS,30000,0.0085,0.6835,0.692
+PortScan,587,0.0835,0.0136,0.0869
+WebAttack,643,0.0249,0.0124,0.0373
