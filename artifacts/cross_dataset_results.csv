@@ -1,5 +1,5 @@
 Features,Test set,Recall,FPR,False alarms,Missed
 all shared,2017 test,0.9994,0.0017,51,39
-all shared,2018 test,0.1552,0.0034,803,57686
+all shared,2018 test,0.0,0.002,81,541
 without Init Win Bytes,2017 test,0.995,0.0036,109,319
-without Init Win Bytes,2018 test,0.2296,0.044,10432,52609
+without Init Win Bytes,2018 test,0.0037,0.0992,4110,539
