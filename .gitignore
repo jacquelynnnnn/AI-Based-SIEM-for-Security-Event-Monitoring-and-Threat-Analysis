@@ -219,4 +219,11 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+
 data2018/
+data/
+artifacts/*.joblib
+screenshots/*.tmp
+.venv/
+alerts.db
+
