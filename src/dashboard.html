@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-SIEM Dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; max-width: 1100px; }
+  h1 { font-size: 20px; }
+  button { padding: 8px 14px; cursor: pointer; }
+  #cards { display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 10px 14px; min-width: 110px; }
+  .card b { display: block; font-size: 22px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+  .sev-Critical { color: #b00020; font-weight: 700; }
+  .sev-High { color: #d9480f; font-weight: 700; }
+  .sev-Medium { color: #9a6700; }
+  .sev-Low { color: #555; }
+</style>
+</head>
+<body>
+<h1>AI-Based SIEM &ndash; Security Event Monitoring</h1>
+<button id="sim">Simulate 50 events</button>
+<div id="cards"></div>
+<table>
+  <thead><tr><th>Time</th><th>Severity</th><th>Type</th><th>Confidence</th><th>Why (top features)</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+function cell(text, cls) {
+  const td = document.createElement('td');
+  td.textContent = text;            // textContent, never innerHTML: data is displayed, not executed
+  if (cls) td.className = cls;
+  return td;
+}
+async function refresh() {
+  const s = await (await fetch('/api/stats')).json();
+  const cards = document.getElementById('cards');
+  cards.replaceChildren();
+  for (const [k, v] of Object.entries(s)) {
+    const d = document.createElement('div'); d.className = 'card';
+    const b = document.createElement('b'); b.textContent = v;
+    d.append(b, document.createTextNode(k));
+    cards.append(d);
+  }
+  const alerts = await (await fetch('/api/alerts?limit=30')).json();
+  const rows = document.getElementById('rows');
+  rows.replaceChildren();
+  for (const a of alerts) {
+    const tr = document.createElement('tr');
+    tr.append(cell(a.ts), cell(a.severity, 'sev-' + a.severity),
+              cell(a.kind === 'anomaly' ? 'Anomaly (unclassified)' : a.label),
+              cell(a.confidence.toFixed(2)), cell(a.explanation.join(', ')));
+    rows.append(tr);
+  }
+}
+document.getElementById('sim').addEventListener('click', async () => {
+  await fetch('/api/simulate?n=50', { method: 'POST' });
+  refresh();
+});
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
