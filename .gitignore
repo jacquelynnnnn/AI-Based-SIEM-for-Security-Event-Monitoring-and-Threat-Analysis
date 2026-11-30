@@ -226,4 +226,6 @@ artifacts/*.joblib
 screenshots/*.tmp
 .venv/
 alerts.db
+artifacts/sample_events.csv
+artifacts/*.parquet
 
