@@ -19,7 +19,7 @@ class Detector:
         if missing:
             raise ValueError(f"missing features: {missing[:5]}")
         try:
-            X = df[self.features].astype("float64")
+            X = df[self.features].astype("float32")
         except (ValueError, TypeError):
             raise ValueError("feature values must be numbers")
         if not np.isfinite(X.to_numpy()).all():

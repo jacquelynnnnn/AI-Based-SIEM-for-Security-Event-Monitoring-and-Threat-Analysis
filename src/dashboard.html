@@ -1,66 +1,255 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI-SIEM Dashboard</title>
-<style>
-  body { font-family: system-ui, sans-serif; margin: 24px; max-width: 1100px; }
-  h1 { font-size: 20px; }
-  button { padding: 8px 14px; cursor: pointer; }
-  #cards { display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
-  .card { border: 1px solid #ccc; border-radius: 8px; padding: 10px 14px; min-width: 110px; }
-  .card b { display: block; font-size: 22px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th, td { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; }
-  .sev-Critical { color: #b00020; font-weight: 700; }
-  .sev-High { color: #d9480f; font-weight: 700; }
-  .sev-Medium { color: #9a6700; }
-  .sev-Low { color: #555; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-SIEM | Security Operations Centre</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
-<h1>AI-Based SIEM &ndash; Security Event Monitoring</h1>
-<button id="sim">Simulate 50 events</button>
-<div id="cards"></div>
-<table>
-  <thead><tr><th>Time</th><th>Severity</th><th>Type</th><th>Confidence</th><th>Why (top features)</th></tr></thead>
-  <tbody id="rows"></tbody>
-</table>
-<script>
-function cell(text, cls) {
-  const td = document.createElement('td');
-  td.textContent = text;            // textContent, never innerHTML: data is displayed, not executed
-  if (cls) td.className = cls;
-  return td;
-}
-async function refresh() {
-  const s = await (await fetch('/api/stats')).json();
-  const cards = document.getElementById('cards');
-  cards.replaceChildren();
-  for (const [k, v] of Object.entries(s)) {
-    const d = document.createElement('div'); d.className = 'card';
-    const b = document.createElement('b'); b.textContent = v;
-    d.append(b, document.createTextNode(k));
-    cards.append(d);
-  }
-  const alerts = await (await fetch('/api/alerts?limit=30')).json();
-  const rows = document.getElementById('rows');
-  rows.replaceChildren();
-  for (const a of alerts) {
-    const tr = document.createElement('tr');
-    tr.append(cell(a.ts), cell(a.severity, 'sev-' + a.severity),
-              cell(a.kind === 'anomaly' ? 'Anomaly (unclassified)' : a.label),
-              cell(a.confidence.toFixed(2)), cell(a.explanation.join(', ')));
-    rows.append(tr);
-  }
-}
-document.getElementById('sim').addEventListener('click', async () => {
-  await fetch('/api/simulate?n=50', { method: 'POST' });
-  refresh();
-});
-refresh();
-setInterval(refresh, 5000);
-</script>
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">AI</div>
+            <div class="brand-text">
+                <h2>AI-SIEM</h2>
+                <p>SECURITY INTELLIGENCE</p>
+            </div>
+        </div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="sidebar-nav">
+            <a href="#overview" class="nav-item active"><span class="nav-icon">▦</span>Dashboard</a>
+            <a href="#analytics" class="nav-item"><span class="nav-icon">◫</span>Threat Analytics</a>
+            <a href="#alerts" class="nav-item"><span class="nav-icon">⚑</span>Security Alerts</a>
+            <a href="#detection" class="nav-item"><span class="nav-icon">⌘</span>AI Detection</a>
+        </nav>
+
+        <div class="sidebar-label">SYSTEM</div>
+        <div class="sidebar-system">
+            <div class="system-indicator">
+                <span class="status-dot" id="systemDot"></span>
+                <div>
+                    <strong id="systemStatus">Connecting...</strong>
+                    <p>Backend connection</p>
+                </div>
+            </div>
+            <div class="system-divider"></div>
+            <p class="system-caption">DETECTION ENGINE</p>
+            <div class="engine-item"><span class="engine-dot"></span>Random Forest</div>
+            <div class="engine-item"><span class="engine-dot"></span>Anomaly Detection</div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="footer-logo">AI</div>
+            <div>
+                <strong>AI-Based SIEM</strong>
+                <p>Security Monitoring System</p>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+        <header class="top-header">
+            <div>
+                <p class="breadcrumb">WORKSPACE / DASHBOARD</p>
+                <h1>Security Overview</h1>
+            </div>
+            <div class="header-actions">
+                <div class="live-indicator">
+                    <span class="status-dot" id="headerDot"></span>
+                    <span id="connectionLabel">Connecting</span>
+                </div>
+                <button class="icon-btn" id="refreshBtn" title="Refresh dashboard">↻</button>
+                <div class="header-date">
+                    <span>LAST UPDATED</span>
+                    <strong id="lastUpdated">--</strong>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-banner">
+            <div class="welcome-content">
+                <span class="banner-label"><span class="banner-dot"></span>AI-POWERED SECURITY MONITORING</span>
+                <h2>Monitor. Detect. Analyse.</h2>
+                <p>Gain visibility into security events, identify suspicious activities and monitor potential threats through AI-based detection.</p>
+            </div>
+            <div class="banner-visual">
+                <div class="shield-circle"><span>⌑</span></div>
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="section-title">
+                <div>
+                    <span class="eyebrow">SYSTEM PERFORMANCE</span>
+                    <h2>Security Statistics</h2>
+                </div>
+                <span class="update-label"><span class="status-dot"></span>Auto-updating</span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-heading"><span>Total Events Processed</span><div class="stat-icon icon-green">▤</div></div>
+                    <h3 id="totalEvents">--</h3>
+                    <p>Events analysed by the detection engine</p>
+                    <div class="stat-bottom"><span class="stat-tag">EVENT ACTIVITY</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-heading"><span>Total Security Alerts</span><div class="stat-icon icon-blue">⚑</div></div>
+                    <h3 id="totalAlerts">--</h3>
+                    <p>Alerts generated by the system</p>
+                    <div class="stat-bottom"><span class="stat-tag">DETECTED ALERTS</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-heading"><span>Critical Threats</span><div class="stat-icon icon-red">!</div></div>
+                    <h3 id="criticalEvents">--</h3>
+                    <p>Highest-priority security alerts</p>
+                    <div class="stat-bottom"><span class="stat-tag tag-red">CRITICAL SEVERITY</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-heading"><span>High Severity</span><div class="stat-icon icon-orange">↑</div></div>
+                    <h3 id="highEvents">--</h3>
+                    <p>Potentially harmful security events</p>
+                    <div class="stat-bottom"><span class="stat-tag tag-orange">HIGH SEVERITY</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="analytics-grid" id="analytics">
+            <div class="panel severity-panel">
+                <div class="panel-heading">
+                    <div><span class="eyebrow">THREAT INTELLIGENCE</span><h2>Severity Distribution</h2></div>
+                    <span class="panel-icon">◫</span>
+                </div>
+                <p class="panel-description">Breakdown of detected alerts by severity level.</p>
+                <div class="severity-summary">
+                    <div><h3 id="severityTotal">--</h3><p>Total alerts</p></div>
+                    <span class="severity-summary-label">DETECTED</span>
+                </div>
+                <div class="severity-list">
+                    <div class="severity-item">
+                        <div class="severity-info"><span class="severity-name"><span class="severity-dot critical-dot"></span>Critical</span><strong id="criticalCount">0</strong></div>
+                        <div class="progress-track"><div class="progress-fill critical-fill" id="criticalBar"></div></div>
+                    </div>
+                    <div class="severity-item">
+                        <div class="severity-info"><span class="severity-name"><span class="severity-dot high-dot"></span>High</span><strong id="highCount">0</strong></div>
+                        <div class="progress-track"><div class="progress-fill high-fill" id="highBar"></div></div>
+                    </div>
+                    <div class="severity-item">
+                        <div class="severity-info"><span class="severity-name"><span class="severity-dot medium-dot"></span>Medium</span><strong id="mediumCount">0</strong></div>
+                        <div class="progress-track"><div class="progress-fill medium-fill" id="mediumBar"></div></div>
+                    </div>
+                    <div class="severity-item">
+                        <div class="severity-info"><span class="severity-name"><span class="severity-dot low-dot"></span>Low</span><strong id="lowCount">0</strong></div>
+                        <div class="progress-track"><div class="progress-fill low-fill" id="lowBar"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel detection-panel" id="detection">
+                <div class="panel-heading">
+                    <div><span class="eyebrow">INTELLIGENT ANALYSIS</span><h2>AI Detection Overview</h2></div>
+                    <span class="ai-badge">AI POWERED</span>
+                </div>
+                <p class="panel-description">Security event analysis and threat identification.</p>
+                <div class="detection-method">
+                    <div class="method-icon">RF</div>
+                    <div class="method-content"><strong>Random Forest</strong><p>Supervised security event classification</p></div>
+                    <span class="method-status">MODEL</span>
+                </div>
+                <div class="detection-method">
+                    <div class="method-icon anomaly-icon">IF</div>
+                    <div class="method-content"><strong>Isolation Forest</strong><p>Unusual activity and anomaly detection</p></div>
+                    <span class="method-status">MODEL</span>
+                </div>
+                <div class="detection-divider"></div>
+                <div class="detection-note">
+                    <span class="note-icon">i</span>
+                    <p>The detection engine analyses incoming security events and generates alert classifications with confidence scores and explanatory features.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel alerts-panel" id="alerts">
+            <div class="alerts-heading">
+                <div>
+                    <span class="eyebrow">SECURITY EVENT MANAGEMENT</span>
+                    <h2>Recent Security Alerts</h2>
+                    <p>Review detected threats and their corresponding AI analysis.</p>
+                </div>
+                <button class="simulate-btn" id="sim">+ Simulate 50 Events</button>
+            </div>
+
+            <div class="filter-toolbar">
+                <label class="search-input" for="searchInput">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search" id="searchInput" placeholder="Search severity, event, timestamp or explanation..." autocomplete="off">
+                    <button type="button" id="clearSearch" class="search-clear" aria-label="Clear search" title="Clear search">×</button>
+                </label>
+                <select id="typeFilter" aria-label="Filter event type">
+                    <option value="All">All Event Types</option>
+                    <option value="Anomaly">Anomaly</option>
+                    <option value="Classified">Classified</option>
+                </select>
+                <button class="clear-btn" id="clearFilters" type="button">Reset Filters</button>
+            </div>
+
+            <div class="severity-filters" aria-label="Filter by severity">
+                <span class="filter-label">SEVERITY</span>
+                <button type="button" class="severity-filter active" data-severity="All" aria-pressed="true">All <span id="countAll">0</span></button>
+                <button type="button" class="severity-filter critical-filter" data-severity="Critical" aria-pressed="false"><i></i>Critical <span id="countCritical">0</span></button>
+                <button type="button" class="severity-filter high-filter" data-severity="High" aria-pressed="false"><i></i>High <span id="countHigh">0</span></button>
+                <button type="button" class="severity-filter medium-filter" data-severity="Medium" aria-pressed="false"><i></i>Medium <span id="countMedium">0</span></button>
+                <button type="button" class="severity-filter low-filter" data-severity="Low" aria-pressed="false"><i></i>Low <span id="countLow">0</span></button>
+            </div>
+
+            <div class="result-information">
+                <span id="filterResult">Showing all alerts</span>
+                <span id="totalAvailable">0 alerts available</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TIME DETECTED</th>
+                            <th>SEVERITY</th>
+                            <th>EVENT CLASSIFICATION</th>
+                            <th>CONFIDENCE</th>
+                            <th>THREAT EXPLANATION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows">
+                        <tr><td colspan="5" class="empty-state">Loading security alerts...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <span id="alertCount">Showing 0 alerts</span>
+                <span class="table-note">Displaying the latest 500 recorded alerts</span>
+            </div>
+        </section>
+
+        <footer class="main-footer">
+            <div>
+                <strong>AI-Based Security Information and Event Management</strong>
+                <p>Security Event Monitoring &amp; Threat Analysis</p>
+            </div>
+            <span>AI-SIEM DASHBOARD</span>
+        </footer>
+    </main>
+</div>
+
+<script src="dashboard.js" defer></script>
 </body>
 </html>
