@@ -59,3 +59,11 @@ def test_NFR3_throughput(client):                        # target: 1000 events i
     t = time.time()
     client.post("/api/ingest", json=rows(S.head(1000)))
     assert time.time() - t < 5
+
+def test_FR2_each_attack_family_detected(client):        # target: recall >= 0.90 for every family
+    r = client.post("/api/ingest", json=rows(S)).get_json()["results"]
+    df = pd.DataFrame(r)
+    df["true"] = S["Label"].values
+    for fam in df["true"].unique():
+        if fam != "BENIGN":
+            assert (df[df["true"] == fam]["label"] != "BENIGN").mean() >= 0.90, fam
